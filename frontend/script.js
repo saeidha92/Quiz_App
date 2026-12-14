@@ -237,7 +237,78 @@ function nextQuestion() {
     showQuestion();
   }
 }
+function showResult() {
+  stopTimer();
+  state.screen = "result";
+  saveState();
+
+  finalScore.textContent = `امتیاز نهایی: ${state.score} از ${state.questions.length}`;
+  resultList.innerHTML = "";
+
+  state.questions.forEach((q, i) => {
+    const item = document.createElement("li");
+    item.className = q.chosen === q.correct ? "right" : "not-right";
+
+    const title = document.createElement("div");
+    title.className = "result-question";
+    title.setAttribute("dir", "auto");
+    title.textContent = `${i + 1}. ${q.question}`;
+
+    const answer = document.createElement("div");
+    answer.className = "result-answer";
+    answer.setAttribute("dir", "auto");
+    answer.textContent = `پاسخ درست: ${q.correct}`;
+
+    item.appendChild(title);
+    item.appendChild(answer);
+    resultList.appendChild(item);
+  });
+
+  showScreen("result");
+}
+
+function restartQuiz() {
+  stopTimer();
+  state = {
+    settings: state.settings,
+    questions: [],
+    index: 0,
+    score: 0,
+    screen: "start",
+  };
+  saveState();
+  startMessage.textContent = "";
+  showScreen("start");
+}
+async function init() {
+  await loadCategories();
+  state = loadState();
+
+  if (!state || !state.settings) {
+    state = null;
+    showScreen("start");
+    return;
+  }
+
+  amountSelect.value = state.settings.amount;
+  difficultySelect.value = state.settings.difficulty;
+  categorySelect.value = state.settings.category;
+
+  if (state.screen === "quiz" && state.questions.length > 0) {
+    if (state.index >= state.questions.length) {
+      showResult();
+    } else {
+      showQuestion();
+    }
+  } else if (state.screen === "result" && state.questions.length > 0) {
+    showResult();
+  } else {
+    showScreen("start");
+  }
+}
+
 startBtn.addEventListener("click", startQuiz);
 nextBtn.addEventListener("click", nextQuestion);
+restartBtn.addEventListener("click", restartQuiz);
 
-loadCategories();
+init();

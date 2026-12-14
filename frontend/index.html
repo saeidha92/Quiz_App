@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz_App - SaeidHA</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>کوییز</h1>
+
+      <section id="start-screen">
+        <label for="amount">تعداد سؤال</label>
+        <select id="amount">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+        </select>
+
+        <label for="difficulty">سطح سختی</label>
+        <select id="difficulty">
+          <option value="">همه سطوح</option>
+          <option value="easy">easy</option>
+          <option value="medium">medium</option>
+          <option value="hard">hard</option>
+        </select>
+
+        <label for="category">دسته‌بندی</label>
+        <select id="category">
+          <option value="">همه دسته‌ها</option>
+        </select>
+
+        <button id="start-btn" class="main-btn">شروع کوییز</button>
+        <p id="start-message" class="message"></p>
+      </section>
+
+      <section id="loading-screen" class="hidden">
+        <div class="skeleton skeleton-info"></div>
+        <div class="skeleton skeleton-question"></div>
+        <div class="skeleton skeleton-option"></div>
+        <div class="skeleton skeleton-option"></div>
+        <div class="skeleton skeleton-option"></div>
+        <div class="skeleton skeleton-option"></div>
+        <p class="message">در حال دریافت سؤال‌ها...</p>
+      </section>
+
+      <section id="quiz-screen" class="hidden">
+        <div class="info">
+          <span id="counter"></span>
+          <span id="score"></span>
+          <span id="timer"></span>
+        </div>
+        <h2 id="question" dir="auto"></h2>
+        <div id="options"></div>
+        <button id="next-btn" class="main-btn" disabled>سؤال بعد</button>
+      </section>
+
+      <section id="result-screen" class="hidden">
+        <h2>نتیجه</h2>
+        <p id="final-score" class="final-score"></p>
+        <ul id="result-list"></ul>
+        <button id="restart-btn" class="main-btn">شروع دوباره</button>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

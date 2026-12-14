@@ -232,7 +232,7 @@ If fewer questions exist than requested, all matching questions are returned. Wh
 
 > Always include the trailing slash (`/questions/`).
 
-## ⚙️ How It Works
+## 🔧 How It Works
 
 The page has four screens (start, loading, quiz, result) and only one of them is visible at a time. The whole state of the quiz is kept in a single object and saved in `localStorage` under the key `quizState` after every change:
 

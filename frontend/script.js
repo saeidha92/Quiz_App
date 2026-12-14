@@ -73,5 +73,171 @@ async function loadCategories() {
     startMessage.textContent = "خطا در دریافت دسته‌بندی‌ها";
   }
 }
+async function startQuiz() {
+  const settings = {
+    amount: amountSelect.value,
+    difficulty: difficultySelect.value,
+    category: categorySelect.value,
+  };
+
+  let url = `${API_URL}/questions/?amount=${settings.amount}`;
+  if (settings.category) {
+    url += `&category=${settings.category}`;
+  }
+  if (settings.difficulty) {
+    url += `&difficulty=${settings.difficulty}`;
+  }
+
+  startMessage.textContent = "";
+  showScreen("loading");
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (data.results.length === 0) {
+      state = {
+        settings: settings,
+        questions: [],
+        index: 0,
+        score: 0,
+        screen: "start",
+      };
+      saveState();
+      showScreen("start");
+      startMessage.textContent = "سؤالی یافت نشد";
+      return;
+    }
+
+    const questions = data.results.map((q) => ({
+      question: q.question,
+      correct: q.correct_answer,
+      options: shuffle([q.correct_answer, ...q.incorrect_answers]),
+      answered: false,
+      chosen: null,
+    }));
+
+    state = {
+      settings: settings,
+      questions: questions,
+      index: 0,
+      score: 0,
+      screen: "quiz",
+    };
+    saveState();
+    showQuestion();
+  } catch (error) {
+    showScreen("start");
+    startMessage.textContent = "خطا در ارتباط با سرور";
+  }
+}
+function stopTimer() {
+  clearInterval(timerId);
+  timerId = null;
+}
+
+function startTimer() {
+  stopTimer();
+  timeLeft = TIME_LIMIT;
+  timerText.textContent = `زمان: ${timeLeft}`;
+  timerId = setInterval(() => {
+    timeLeft--;
+    timerText.textContent = `زمان: ${timeLeft}`;
+    if (timeLeft <= 0) {
+      stopTimer();
+      timeOut();
+    }
+  }, 1000);
+}
+
+function showQuestion() {
+  stopTimer();
+  const current = state.questions[state.index];
+  state.screen = "quiz";
+  saveState();
+
+  counterText.textContent = `سؤال ${state.index + 1} از ${state.questions.length}`;
+  scoreText.textContent = `امتیاز: ${state.score}`;
+  timerText.textContent = "";
+  questionText.textContent = current.question;
+  optionsBox.innerHTML = "";
+
+  current.options.forEach((option) => {
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent = option;
+    button.addEventListener("click", () => chooseOption(option));
+    optionsBox.appendChild(button);
+  });
+
+  nextBtn.disabled = true;
+  if (state.index === state.questions.length - 1) {
+    nextBtn.textContent = "مشاهده نتیجه";
+  } else {
+    nextBtn.textContent = "سؤال بعد";
+  }
+
+  showScreen("quiz");
+
+  if (current.answered) {
+    showAnswer();
+  } else {
+    startTimer();
+  }
+}
+
+function showAnswer() {
+  const current = state.questions[state.index];
+  const buttons = optionsBox.querySelectorAll(".option");
+  buttons.forEach((button) => {
+    button.disabled = true;
+    if (button.textContent === current.correct) {
+      button.classList.add("correct");
+    } else if (button.textContent === current.chosen) {
+      button.classList.add("wrong");
+    }
+  });
+  nextBtn.disabled = false;
+}
+
+function chooseOption(option) {
+  const current = state.questions[state.index];
+  if (current.answered) {
+    return;
+  }
+  stopTimer();
+  current.answered = true;
+  current.chosen = option;
+  if (option === current.correct) {
+    state.score++;
+  }
+  scoreText.textContent = `امتیاز: ${state.score}`;
+  timerText.textContent = "";
+  saveState();
+  showAnswer();
+}
+
+function timeOut() {
+  const current = state.questions[state.index];
+  if (current.answered) {
+    return;
+  }
+  current.answered = true;
+  current.chosen = null;
+  timerText.textContent = "زمان تمام شد";
+  saveState();
+  showAnswer();
+}
+
+function nextQuestion() {
+  state.index++;
+  if (state.index >= state.questions.length) {
+    showResult();
+  } else {
+    showQuestion();
+  }
+}
+startBtn.addEventListener("click", startQuiz);
+nextBtn.addEventListener("click", nextQuestion);
 
 loadCategories();

@@ -258,17 +258,10 @@ When the page loads, the saved state is read and the user returns to the same sc
 
 ## 🩺 Troubleshooting
 
-**`could not translate host name "db" to address`**
-`POSTGRES_HOST` is missing from your `.env`. Add `POSTGRES_HOST=localhost`.
-
-**Categories do not load / CORS error in the browser console**
-Make sure the backend is running on port 8000 and that the request URL ends with `/`.
-
-**`OSError: Address already in use` when serving the frontend**
-Port 5500 is taken (for example by Live Server). Use another port, such as `python3 -m http.server 5501`.
-
-**`could not connect to server` or password authentication failed**
-Check that PostgreSQL is running and that the values in `.env` match the user and database you created.
+- **`could not translate host name "db" to address`**: `POSTGRES_HOST` is missing from your `.env`. Add `POSTGRES_HOST=localhost`.
+- **Categories do not load, or a CORS error appears in the browser console**: make sure the backend is running on port 8000 and that the request URL ends with `/`.
+- **`OSError: Address already in use` when serving the frontend**: port 5500 is taken (for example by Live Server). Use another port, such as `python3 -m http.server 5501`.
+- **`could not connect to server` or password authentication failed**: check that PostgreSQL is running and that the values in `.env` match the user and database you created.
 
 ## 👤 Author
 
